@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Usuario.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">moviemach</a> &gt; <a href="index.source.html" class="el_package">com.brademobackend.moviematch.model</a> &gt; <span class="el_source">Usuario.java</span></div><h1>Usuario.java</h1><pre class="source lang-java linenums">package com.brademobackend.moviematch.model;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.PrePersist;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class Usuario {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id_usuario;
+    private String nome_usuario;
+    private String email_usuario;
+    private String nomeDeUsuario_usuario;
+    private String senha_usuario;
+    private String fotoPerfil_usuario; 
+    private LocalDate dataNascimento_usuario;
+    private LocalDateTime dataCriacaoConta_usuario;
+
+    
+    @ManyToMany
+    @JoinTable(name = &quot;usuario_filmes_curtidos&quot;, joinColumns = @JoinColumn(name = &quot;usuario_fk&quot;), inverseJoinColumns = @JoinColumn(name = &quot;filme_fk&quot;))
+    private List&lt;Filme&gt; filmesCurtidos;
+
+     @PrePersist
+    public void definirDataCriacaoConta() {
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (dataCriacaoConta_usuario == null) {</span>
+<span class="fc" id="L42">            dataCriacaoConta_usuario = LocalDateTime.now();</span>
+        }
+<span class="fc" id="L44">    }</span>
+    
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

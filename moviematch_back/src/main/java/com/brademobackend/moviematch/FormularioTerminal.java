@@ -586,7 +586,6 @@ public boolean executar() {
 
                         case "2":
 
-                            // Verifica se existe usuário autenticado.
                             if (usuario == null) {
                                 usuario = obterUsuarioParaCurtir();
                             }
