@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RecomendacaoService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">moviemach</a> &gt; <a href="index.source.html" class="el_package">com.brademobackend.moviematch.service</a> &gt; <span class="el_source">RecomendacaoService.java</span></div><h1>RecomendacaoService.java</h1><pre class="source lang-java linenums">package com.brademobackend.moviematch.service;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.StreamSupport;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.brademobackend.moviematch.model.Filme;
+import com.brademobackend.moviematch.model.RecomendacaoPedido;
+import com.brademobackend.moviematch.model.RecomendacaoResposta;
+import com.brademobackend.moviematch.model.Usuario;
+import com.brademobackend.moviematch.repository.FilmeRepository;
+import com.brademobackend.moviematch.repository.UsuarioRepository;
+import org.springframework.transaction.annotation.Transactional;
+
+
+@Service
+<span class="fc" id="L22">public class RecomendacaoService {</span>
+
+    @Autowired
+    private FilmeRepository filmeRepository;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    public void validarFormulario(RecomendacaoPedido request) {
+
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (request.getGenerosSelecionados() == null ||</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">                request.getGenerosSelecionados().isEmpty()) {</span>
+<span class="fc" id="L34">            throw new IllegalArgumentException(</span>
+                    &quot;Selecione pelo menos um gênero.&quot;);
+        }
+
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">        if (request.getDuracaoSelecionada() == null ||</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">                request.getDuracaoSelecionada().isBlank()) {</span>
+<span class="fc" id="L40">            throw new IllegalArgumentException(</span>
+                    &quot;Selecione uma duração.&quot;);
+        }
+
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">        if (request.getStreamingSelecionados() == null ||</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">                request.getStreamingSelecionados().isEmpty()) {</span>
+<span class="fc" id="L46">            throw new IllegalArgumentException(</span>
+                    &quot;Selecione pelo menos um streaming.&quot;);
+        }
+<span class="fc" id="L49">    }</span>
+
+    public String identificarPerfil(Usuario usuario) {
+<span class="fc" id="L52">        LocalDate dataCriacao = usuario.getDataCriacaoConta_usuario().toLocalDate();</span>
+<span class="fc" id="L53">        long dias = ChronoUnit.DAYS.between(</span>
+<span class="fc" id="L54">                dataCriacao, LocalDate.now());</span>
+
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (dias &lt; 90) {</span>
+<span class="fc" id="L57">            return &quot;Curtidor Leve&quot;;</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        } else if (dias &lt; 365) {</span>
+<span class="fc" id="L59">            return &quot;Entusiasta&quot;;</span>
+        } else {
+<span class="fc" id="L61">            return &quot;Cinéfilo Apaixonado&quot;;</span>
+        }
+    }
+
+    public int definirQuantidade(String perfil) {
+<span class="fc bfc" id="L66" title="All 4 branches covered.">        switch (perfil) {</span>
+            case &quot;Curtidor Leve&quot;:
+<span class="fc" id="L68">                return 4;</span>
+            case &quot;Entusiasta&quot;:
+<span class="fc" id="L70">                return 6;</span>
+            case &quot;Cinéfilo Apaixonado&quot;:
+<span class="fc" id="L72">                return 8;</span>
+            default:
+<span class="fc" id="L74">                return 3;</span>
+        }
+    }
+
+    public int calcularPontuacao(Filme filme, RecomendacaoPedido request) {
+<span class="fc" id="L79">        int pontuacao = 0;</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">        if (filme.getGeneros() != null &amp;&amp;</span>
+<span class="fc" id="L81">                filme.getGeneros().stream()</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">                        .anyMatch(request.getGenerosSelecionados()::contains)) {</span>
+<span class="fc" id="L83">            pontuacao += 3;</span>
+        }
+
+<span class="fc" id="L86">        Integer duracao = filme.getDuracao_filme();</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        if (duracao != null) {</span>
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">            if (request.getDuracaoSelecionada().equals(&quot;Até 1h30&quot;)</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">                    &amp;&amp; duracao &lt;= 90) {</span>
+<span class="fc" id="L90">                pontuacao += 2;</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">            } else if (request.getDuracaoSelecionada().equals(&quot;1h30 - 2h&quot;)</span>
+<span class="nc bnc" id="L92" title="All 4 branches missed.">                    &amp;&amp; duracao &gt; 90 &amp;&amp; duracao &lt;= 120) {</span>
+<span class="nc" id="L93">                pontuacao += 2;</span>
+
+<span class="nc bnc" id="L95" title="All 2 branches missed.">            } else if (request.getDuracaoSelecionada().equals(&quot;2h - 3h&quot;)</span>
+<span class="nc bnc" id="L96" title="All 4 branches missed.">                    &amp;&amp; duracao &gt; 120 &amp;&amp; duracao &lt;= 180) {</span>
+<span class="nc" id="L97">                pontuacao += 2;</span>
+
+<span class="nc bnc" id="L99" title="All 2 branches missed.">            } else if (request.getDuracaoSelecionada().equals(&quot;3h+&quot;)</span>
+<span class="nc bnc" id="L100" title="All 2 branches missed.">                    &amp;&amp; duracao &gt; 180) {</span>
+<span class="nc" id="L101">                pontuacao += 2;</span>
+            }
+        }
+
+<span class="fc" id="L105">        if (request.getStreamingSelecionados()</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">                .contains(filme.getStreaming_filme())) {</span>
+<span class="fc" id="L107">            pontuacao += 3;</span>
+        }
+
+<span class="pc bpc" id="L110" title="1 of 2 branches missed.">        if (request.getClassificacaoSelecionada() != null &amp;&amp;</span>
+<span class="fc" id="L111">                request.getClassificacaoSelecionada()</span>
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">                        .equals(filme.getClassificacao_filme())) {</span>
+<span class="fc" id="L113">            pontuacao += 2;</span>
+        }
+
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">        if (request.getPaisesSelecionados() != null &amp;&amp;</span>
+<span class="fc" id="L117">                request.getPaisesSelecionados()</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">                        .contains(filme.getNacionalidade_filme())) {</span>
+<span class="fc" id="L119">            pontuacao += 1;</span>
+        }
+
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">        if (request.getAtor() != null &amp;&amp;</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">                !request.getAtor().isBlank()) {</span>
+<span class="fc" id="L124">            String busca = request.getAtor().toLowerCase();</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">            boolean encontrouDiretor = filme.getDiretor_filme() != null &amp;&amp;</span>
+<span class="fc" id="L126">                    filme.getDiretor_filme()</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">                            .toLowerCase().contains(busca);</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">            boolean encontrouAtor = filme.getAtorEspecifico_filme() != null &amp;&amp;</span>
+<span class="fc" id="L129">                    filme.getAtorEspecifico_filme()</span>
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">                            .toLowerCase().contains(busca);</span>
+<span class="pc bpc" id="L131" title="3 of 4 branches missed.">            if (encontrouDiretor || encontrouAtor) {</span>
+<span class="fc" id="L132">                pontuacao += 1;</span>
+            }
+        }
+
+<span class="fc" id="L136">        return pontuacao;</span>
+    }
+
+    @Transactional(readOnly = true)
+    public RecomendacaoResposta recomendarFilmes(RecomendacaoPedido request) {
+<span class="nc" id="L141">        validarFormulario(request);</span>
+
+<span class="nc" id="L143">        Usuario usuario = null;</span>
+
+<span class="nc bnc" id="L145" title="All 2 branches missed.">        if (request.getIdUsuario() != null) {</span>
+<span class="nc" id="L146">            usuario = usuarioRepository</span>
+<span class="nc" id="L147">                    .findById(request.getIdUsuario())</span>
+<span class="nc" id="L148">                    .orElse(null);</span>
+        }
+
+        String perfil;
+        int quantidade;
+
+<span class="nc bnc" id="L154" title="All 2 branches missed.">        if (usuario == null) {</span>
+<span class="nc" id="L155">            perfil = &quot;Visitante&quot;;</span>
+<span class="nc" id="L156">            quantidade = 3;</span>
+        } else {
+<span class="nc" id="L158">            perfil = identificarPerfil(usuario);</span>
+<span class="nc" id="L159">            quantidade = definirQuantidade(perfil);</span>
+        }
+
+<span class="nc" id="L162">        List&lt;Filme&gt; filmes = StreamSupport</span>
+<span class="nc" id="L163">                .stream(filmeRepository.findAll().spliterator(), false)</span>
+<span class="nc" id="L164">                .toList();</span>
+
+<span class="nc" id="L166">        List&lt;Filme&gt; recomendados = filmes.stream()</span>
+<span class="nc" id="L167">                .sorted(Comparator.comparingInt(</span>
+<span class="nc" id="L168">                        (Filme filme) -&gt; calcularPontuacao(filme, request))</span>
+<span class="nc" id="L169">                        .reversed())</span>
+<span class="nc" id="L170">                .limit(quantidade)</span>
+<span class="nc" id="L171">                .toList();</span>
+
+<span class="nc" id="L173">        return new RecomendacaoResposta(</span>
+                perfil, quantidade, recomendados);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

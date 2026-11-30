@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuarioService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">moviemach</a> &gt; <a href="index.source.html" class="el_package">com.brademobackend.moviematch.service</a> &gt; <span class="el_source">UsuarioService.java</span></div><h1>UsuarioService.java</h1><pre class="source lang-java linenums">package com.brademobackend.moviematch.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+import com.brademobackend.moviematch.model.Filme;
+import com.brademobackend.moviematch.model.Lista;
+import com.brademobackend.moviematch.model.Usuario;
+import com.brademobackend.moviematch.repository.UsuarioRepository;
+import com.brademobackend.moviematch.repository.FilmeRepository;
+import com.brademobackend.moviematch.repository.ListaRepository;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+<span class="fc" id="L17">public class UsuarioService {</span>
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private FilmeRepository filmeRepository;
+
+    @Autowired
+    private ListaRepository listaRepository;
+
+    public Usuario salvarUsuario(Usuario usuario) {
+<span class="nc" id="L29">        return usuarioRepository.save(usuario);</span>
+    }
+
+    public Iterable&lt;Usuario&gt; listarUsuarios() {
+<span class="nc" id="L33">        return usuarioRepository.findAll();</span>
+    }
+
+    public Optional&lt;Usuario&gt; buscarUsuarioPorId(Long id) {
+<span class="nc" id="L37">        return usuarioRepository.findById(id);</span>
+    }
+
+    public Usuario atualizarUsuario(Usuario usuario) {
+<span class="nc" id="L41">        return usuarioRepository.save(usuario);</span>
+    }
+
+    public void deletarUsuario(Long id) {
+<span class="nc" id="L45">        List&lt;Lista&gt; listas = listaRepository.buscarPorUsuario(id);</span>
+<span class="nc" id="L46">        listaRepository.deleteAll(listas);</span>
+<span class="nc" id="L47">        usuarioRepository.deleteById(id);</span>
+<span class="nc" id="L48">    }</span>
+
+    public Usuario login(String email, String senha) {
+<span class="nc" id="L51">        Optional&lt;Usuario&gt; usuario = usuarioRepository.login(email, senha);</span>
+<span class="nc" id="L52">        return usuario.orElse(null);</span>
+    }
+
+    @Transactional
+    public Usuario curtirFilme(Long idUsuario, Long idFilme) {
+
+<span class="fc" id="L58">        Usuario usuario = usuarioRepository.findById(idUsuario)</span>
+<span class="fc" id="L59">                .orElseThrow(() -&gt; new RuntimeException(&quot;Usuário não encontrado.&quot;));</span>
+
+<span class="fc" id="L61">        Filme filme = filmeRepository.findById(idFilme)</span>
+<span class="pc" id="L62">                .orElseThrow(() -&gt; new RuntimeException(&quot;Filme não encontrado.&quot;));</span>
+
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (!usuario.getFilmesCurtidos().contains(filme)) {</span>
+<span class="fc" id="L65">            usuario.getFilmesCurtidos().add(filme);</span>
+        }
+
+<span class="fc" id="L68">        return usuarioRepository.save(usuario);</span>
+    }
+
+    public List&lt;Filme&gt; buscarCurtidos(Long idUsuario) {
+<span class="nc" id="L72">        Usuario usuario = usuarioRepository.findById(idUsuario).orElseThrow();</span>
+<span class="nc" id="L73">        return usuario.getFilmesCurtidos();</span>
+    }
+
+    @Transactional(readOnly = true)
+    public boolean filmeJaCurtido(Long idUsuario, Long idFilme) {
+
+<span class="nc" id="L79">        Usuario usuario = usuarioRepository.findById(idUsuario)</span>
+<span class="nc" id="L80">                .orElseThrow(() -&gt; new RuntimeException(&quot;Usuário não encontrado.&quot;));</span>
+
+<span class="nc" id="L82">        return usuario.getFilmesCurtidos()</span>
+<span class="nc" id="L83">                .stream()</span>
+<span class="nc" id="L84">                .anyMatch(filme -&gt; filme.getId_filme().equals(idFilme));</span>
+    }
+
+    public Usuario removerCurtida(Long idUsuario, Long idFilme) {
+<span class="nc" id="L88">        Usuario usuario = usuarioRepository.findById(idUsuario).orElseThrow();</span>
+<span class="nc" id="L89">        usuario.getFilmesCurtidos().removeIf(filme -&gt; filme.getId_filme().equals(idFilme));</span>
+<span class="nc" id="L90">        return usuarioRepository.save(usuario);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
